@@ -1,0 +1,119 @@
+{% load static %}
+{% load humanize %}
+{% load forum_tags %}
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Django Forum — Q&A платформа для розробників">
+    <title>{% block title %}Forum{% endblock %} — Django Forum</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="{% url 'forum:post_list' %}" class="navbar-brand">
+                <span class="brand-icon">⚡</span>
+                <span class="brand-text">DjangoForum</span>
+            </a>
+            <div class="navbar-search">
+                <form action="{% url 'forum:post_list' %}" method="get">
+                    <input type="search" name="q" placeholder="Search questions..."
+                           value="{{ search_query|default:'' }}" class="search-input" id="search-input">
+                </form>
+            </div>
+            <div class="navbar-actions">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'forum:post_create' %}" class="btn btn-primary btn-sm">Ask Question</a>
+                    <a href="{% url 'forum:bookmark_list' %}" class="nav-link" title="Bookmarks">🔖</a>
+                    <a href="{% safe_url 'accounts:profile' user.username %}" class="nav-link user-link">
+                        <span class="avatar-sm">{{ user.username.0|upper }}</span>
+                        <span class="rep-badge">{{ user.profile.reputation|intcomma }}</span>
+                    </a>
+                    <form action="{% url 'accounts:logout' %}" method="post" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link btn-link">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="nav-link">Log In</a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    
+    {% if messages %}
+    <div class="messages-container">
+        <div class="container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" role="alert">
+                {{ message }}
+                <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    
+    <div class="container main-layout">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Categories</h3>
+                <ul class="sidebar-list">
+                    {% for cat in nav_categories %}
+                    <li>
+                        <a href="{% safe_url 'tags:category_detail' cat.slug %}" class="sidebar-link">
+                            {{ cat.name }}
+                            {% if cat.post_count %}<span class="badge">{{ cat.post_count }}</span>{% endif %}
+                        </a>
+                        {% if cat.children.all %}
+                        <ul class="sidebar-sublist">
+                            {% for child in cat.children.all %}
+                            <li><a href="{% safe_url 'tags:category_detail' child.slug %}" class="sidebar-link">{{ child.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </li>
+                    {% empty %}
+                    <li class="sidebar-empty">No categories yet</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Popular Tags</h3>
+                <div class="tag-cloud">
+                    {% for tag in popular_tags %}
+                    <a href="{% url 'forum:post_list' %}?tag={{ tag.slug }}" class="tag">
+                        {{ tag.name }}
+                        <span class="tag-count">{{ tag.usage_count }}</span>
+                    </a>
+                    {% empty %}
+                    <p class="sidebar-empty">No tags yet</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </aside>
+        <main class="content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    
+    <footer class="footer">
+        <div class="container">
+            <p>Django Forum &copy; 2026 — Built with Django {{ django_version|default:"5.2" }}</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

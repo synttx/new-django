@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<h1>Categories</h1>
+<div class="category-grid">
+    {% for cat in categories %}
+    <div class="category-card">
+        <h2><a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a></h2>
+        <p>{{ cat.description|truncatewords:20 }}</p>
+        <span class="badge">{{ cat.post_count }} posts</span>
+        {% if cat.children.all %}<div class="subcategories">{% for c in cat.children.all %}<a href="{{ c.get_absolute_url }}" class="tag">{{ c.name }}</a>{% endfor %}</div>{% endif %}
+    </div>
+    {% empty %}<p class="empty-state">No categories yet.</p>{% endfor %}
+</div>
+{% endblock %}

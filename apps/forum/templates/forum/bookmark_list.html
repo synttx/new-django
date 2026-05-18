@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Bookmarks{% endblock %}
+{% block content %}
+<h1>Your Bookmarks</h1>
+{% for bm in bookmarks %}
+<article class="post-card">
+    <div class="post-summary">
+        <h2 class="post-title"><a href="{{ bm.post.get_absolute_url }}">{{ bm.post.title }}</a></h2>
+        <div class="post-meta">
+            <span>{{ bm.post.vote_score }} votes · {{ bm.post.answer_count }} answers</span>
+            <time>bookmarked {{ bm.created_at|timesince }} ago</time>
+        </div>
+    </div>
+</article>
+{% empty %}
+<div class="empty-state"><p>No bookmarks yet. <a href="{% url 'forum:post_list' %}">Browse questions</a>.</p></div>
+{% endfor %}
+{% if is_paginated %}
+<nav class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="page-link">← Prev</a>{% endif %}
+    <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="page-link">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

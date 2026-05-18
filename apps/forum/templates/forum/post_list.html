@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load forum_tags %}
+{% block title %}Questions{% endblock %}
+{% block content %}
+<div class="content-header">
+    <h1>{% if search_query %}Search: "{{ search_query }}"{% elif current_tag %}Tag: {{ current_tag }}{% elif current_category %}Category: {{ current_category }}{% else %}All Questions{% endif %}</h1>
+    <div class="sort-tabs">
+        <a href="?sort=newest{% if search_query %}&q={{ search_query }}{% endif %}" class="sort-tab {% if current_sort == 'newest' %}active{% endif %}">Newest</a>
+        <a href="?sort=votes{% if search_query %}&q={{ search_query }}{% endif %}" class="sort-tab {% if current_sort == 'votes' %}active{% endif %}">Top Votes</a>
+        <a href="?sort=active{% if search_query %}&q={{ search_query }}{% endif %}" class="sort-tab {% if current_sort == 'active' %}active{% endif %}">Active</a>
+        <a href="?sort=unanswered{% if search_query %}&q={{ search_query }}{% endif %}" class="sort-tab {% if current_sort == 'unanswered' %}active{% endif %}">Unanswered</a>
+    </div>
+</div>
+{% for post in posts %}
+<article class="post-card">
+    <div class="post-stats">
+        <div class="stat {% if post.vote_score > 0 %}stat-positive{% elif post.vote_score < 0 %}stat-negative{% endif %}">
+            <span class="stat-value">{{ post.vote_score }}</span><span class="stat-label">votes</span>
+        </div>
+        <div class="stat {% if post.answer_count > 0 %}stat-answered{% endif %} {% if post.accepted_answer %}stat-accepted{% endif %}">
+            <span class="stat-value">{{ post.answer_count }}</span><span class="stat-label">answers</span>
+        </div>
+        <div class="stat"><span class="stat-value">{{ post.view_count }}</span><span class="stat-label">views</span></div>
+    </div>
+    <div class="post-summary">
+        <h2 class="post-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+        <div class="post-tags">
+            {% for tag in post.tags.all %}<a href="{% url 'forum:post_list' %}?tag={{ tag.slug }}" class="tag">{{ tag.name }}</a>{% endfor %}
+        </div>
+        <div class="post-meta">
+            <span class="post-author">
+                <a href="{% safe_url 'accounts:profile' post.author.username %}">{{ post.author.username }}</a>
+                <span class="rep-badge">{{ post.author.profile.reputation|intcomma }}</span>
+            </span>
+            <time datetime="{{ post.created_at|date:'c' }}" title="{{ post.created_at }}">{{ post.created_at|timesince }} ago</time>
+            {% if post.category %}<a href="{% safe_url 'tags:category_detail' post.category.slug %}" class="post-category">{{ post.category.name }}</a>{% endif %}
+        </div>
+    </div>
+</article>
+{% empty %}
+<div class="empty-state"><h2>No questions found</h2><p>Be the first to <a href="{% url 'forum:post_create' %}">ask a question</a>!</p></div>
+{% endfor %}
+{% if is_paginated %}
+<nav class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&sort={{ current_sort }}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">← Prev</a>{% endif %}
+    <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&sort={{ current_sort }}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

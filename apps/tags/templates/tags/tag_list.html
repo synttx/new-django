@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Tags{% endblock %}
+{% block content %}
+<h1>Tags</h1>
+<div class="tag-grid">{% for tag in tags %}
+    <div class="tag-card"><a href="{{ tag.get_absolute_url }}" class="tag tag-lg">{{ tag.name }}</a><span class="tag-meta">{{ tag.post_count }} questions</span>{% if tag.description %}<p>{{ tag.description|truncatewords:15 }}</p>{% endif %}</div>
+{% empty %}<p>No tags yet.</p>{% endfor %}</div>
+{% if is_paginated %}
+<nav class="pagination">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="page-link">← Prev</a>{% endif %}<span class="page-info">Page {{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="page-link">Next →</a>{% endif %}</nav>
+{% endif %}
+{% endblock %}

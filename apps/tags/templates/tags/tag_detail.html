@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load forum_tags %}
+{% block title %}{{ tag.name }}{% endblock %}
+{% block content %}
+<h1>Questions tagged [{{ tag.name }}]</h1>
+{% if tag.description %}<p class="section-desc">{{ tag.description }}</p>{% endif %}
+<p class="text-muted">{{ tag.usage_count }} question{{ tag.usage_count|pluralize }}</p>
+{% for post in posts %}
+<article class="post-card">
+    <div class="post-stats">
+        <div class="stat"><span class="stat-value">{{ post.vote_score }}</span><span class="stat-label">votes</span></div>
+        <div class="stat"><span class="stat-value">{{ post.answer_count }}</span><span class="stat-label">answers</span></div>
+    </div>
+    <div class="post-summary">
+        <h2 class="post-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+        <div class="post-tags">{% for t in post.tags.all %}<a href="{% url 'forum:post_list' %}?tag={{ t.slug }}" class="tag">{{ t.name }}</a>{% endfor %}</div>
+        <div class="post-meta"><a href="{% safe_url 'accounts:profile' post.author.username %}">{{ post.author.username }}</a> · {{ post.created_at|timesince }} ago</div>
+    </div>
+</article>
+{% empty %}<div class="empty-state"><p>No questions with this tag yet.</p></div>{% endfor %}
+{% endblock %}

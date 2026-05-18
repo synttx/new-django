@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ profile_user.username }}{% endblock %}
+{% block content %}
+<div class="profile-page">
+    <div class="profile-header">
+        <div class="avatar-lg">{{ profile_user.username.0|upper }}</div>
+        <div class="profile-info">
+            <h1>{{ profile_user.username }}</h1>
+            <span class="rank-badge rank-{{ profile_user.profile.rank }}">{{ profile_user.profile.rank_display }}</span>
+            <span class="rep-badge rep-lg">{{ profile_user.profile.reputation|intcomma }} reputation</span>
+            {% if profile_user.profile.location %}<p>📍 {{ profile_user.profile.location }}</p>{% endif %}
+            {% if profile_user.profile.website %}<p>🔗 <a href="{{ profile_user.profile.website }}">{{ profile_user.profile.website }}</a></p>{% endif %}
+            <p class="text-muted">Member since {{ profile_user.date_joined|date:"M Y" }}</p>
+        </div>
+        {% if user == profile_user %}
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-secondary btn-sm">Edit Profile</a>
+        {% endif %}
+    </div>
+    {% if profile_user.profile.bio %}<div class="profile-bio rendered-markdown">{{ profile_user.profile.bio }}</div>{% endif %}
+    <div class="profile-stats">
+        <div class="stat-card"><span class="stat-value">{{ stats.post_count }}</span><span class="stat-label">Questions</span></div>
+        <div class="stat-card"><span class="stat-value">{{ stats.answer_count }}</span><span class="stat-label">Answers</span></div>
+        <div class="stat-card"><span class="stat-value">{{ stats.total_votes }}</span><span class="stat-label">Vote Score</span></div>
+    </div>
+    <div class="profile-tabs">
+        <div class="tab-section">
+            <h2>Recent Questions</h2>
+            {% for post in user_posts %}
+            <div class="profile-post"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a><span class="text-muted">{{ post.created_at|timesince }} ago</span></div>
+            {% empty %}<p class="text-muted">No questions yet.</p>{% endfor %}
+        </div>
+        <div class="tab-section">
+            <h2>Recent Answers</h2>
+            {% for answer in user_answers %}
+            <div class="profile-post"><a href="{{ answer.post.get_absolute_url }}">{{ answer.post.title }}</a><span class="text-muted">{{ answer.created_at|timesince }} ago</span></div>
+            {% empty %}<p class="text-muted">No answers yet.</p>{% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
